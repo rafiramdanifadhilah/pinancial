@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/images/profile.png" />
+  <title>Pinancial — Personal Finance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 01. SPLASH SCREEN (TAMPILAN AWAL) ==================== -->
+    <div id="splash-screen" class="splash-screen" onclick="dismissSplash()">
+      <div class="splash-glow"></div>
+      <div class="splash-logo-wrap">
+        <svg class="pinancial-wordmark" viewBox="0 0 320 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Pinancial">
+          <text x="50%" y="48" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="42" letter-spacing="-1.5">Pinancial</text>
+          <circle cx="101" cy="16" r="4" fill="#14B8A6" />
+          <circle cx="248" cy="16" r="4" fill="#3B82F6" />
+        </svg>
+        <p class="splash-hint">Ketuk untuk masuk</p>
+      </div>
+    </div>
+
+    <!-- Favicon & App Icons -->
+  <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icon/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon/android-chrome-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon/android-chrome-512x512.png" />
+
+    <!-- Ambient Top-Left Teal/Blue Glow -->
+    <div class="ambient-top-glow" aria-hidden="true"></div>
+
+    <!-- ==================== HEADER UTAMA ==================== -->
+    <header class="app-header" id="main-app-header">
+      <!-- Header Beranda -->
+      <div class="header-beranda" id="header-beranda">
+        <div class="greeting-block">
+          <p id="greeting-time" class="greeting-sub">Selamat pagi,</p>
+          <h1 id="greeting-name" class="greeting-main">Rafi!</h1>
+        </div>
+        <button type="button" class="header-avatar-btn liquid-tap" onclick="switchTab('profil')" aria-label="Profil">
+          <img id="header-avatar-img" src="assets/images/profile.png" alt="Rafi" onerror="this.style.display='none'; document.getElementById('header-avatar-fallback').style.display='flex';" />
+          <span id="header-avatar-fallback" class="avatar-fallback">R</span>
+        </button>
+      </div>
+
+      <!-- Header Sub-Halaman -->
+      <div class="header-subpage hidden" id="header-subpage">
+        <button type="button" id="subpage-back-btn" class="back-pill-btn liquid-tap hidden" onclick="switchTab('beranda')">← Beranda</button>
+        <h1 id="subpage-title" class="subpage-title">Jejak Finansial</h1>
+      </div>
+    </header>
+
+    <!-- ==================== VIEWPORT GULIR TERKUNCI ==================== -->
+    <main class="scroll-viewport" id="scroll-viewport">
+
+      <!-- ==================== TAB 1: BERANDA ==================== -->
+      <section id="tab-beranda" class="tab-view active">
+        <!-- Hero Sisa Uang & Filter Bulan/Tahun -->
+        <div class="hero-balance-area">
+          <div class="hero-top-row">
+            <span class="hero-label">Sisa Uang Kamu</span>
+            <button type="button" class="month-pill-btn liquid-tap" onclick="openPeriodModal()">
+              <span id="home-period-label">Desember 2026</span>
+            </button>
+          </div>
+
+          <div class="hero-amount-row">
+            <span class="hero-currency">Rp</span>
+            <span class="hero-amount" id="home-total-balance">0</span>
+          </div>
+
+          <div class="hero-flow-pills">
+            <div class="flow-pill flow-in liquid-tap">
+              <span class="flow-arrow">↑</span>
+              <span id="home-month-income">Rp 0</span>
+            </div>
+            <div class="flow-pill flow-out liquid-tap">
+              <span class="flow-arrow">↓</span>
+              <span id="home-month-expense">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Account Card (BNI / Rekening Utama) -->
+        <div class="primary-card liquid-card" onclick="openSecercahRupiah('BNI')">
+          <div class="primary-card-top">
+            <span class="primary-card-sub">Rekening Utama</span>
+            <strong class="primary-card-title" id="primary-acc-title">BNI</strong>
+          </div>
+          <div class="primary-card-bottom">
+            <div class="primary-card-money">
+              <span class="curr-sm">Rp</span>
+              <span class="val-lg" id="primary-acc-balance">0</span>
+            </div>
+            <div class="card-circles" aria-hidden="true">
+              <span class="circle-red"></span>
+              <span class="circle-amber"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Account Pills Grid -->
+        <div id="home-secondary-accounts" class="secondary-accounts-wrap"></div>
+
+        <!-- Rectangle Card berisi 5 Ikon Navigasi -->
+        <div class="menu-hub-card glass-surface">
+          <button type="button" class="hub-item liquid-tap" onclick="switchTab('konsul')">
+            <div class="hub-icon hub-teal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <path d="M9 10h6M9 14h4" />
+              </svg>
+            </div>
+            <span>Konsultan Keuangan</span>
+          </button>
+
+          <button type="button" class="hub-item liquid-tap" onclick="switchTab('transaksi')">
+            <div class="hub-icon hub-blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                <polyline points="7 23 3 19 7 15" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+              </svg>
+            </div>
+            <span>Transaksi</span>
+          </button>
+
+          <button type="button" class="hub-item liquid-tap" onclick="switchTab('keuangan')">
+            <div class="hub-icon hub-emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2z" />
+                <circle cx="13" cy="11" r="1" />
+              </svg>
+            </div>
+            <span>Keuangan</span>
+          </button>
+
+          <button type="button" class="hub-item liquid-tap" onclick="switchTab('pinjaman')">
+            <div class="hub-icon hub-amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+            </div>
+            <span>Pinjaman</span>
+          </button>
+
+          <button type="button" class="hub-item liquid-tap" onclick="switchTab('report')">
+            <div class="hub-icon hub-purple">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+            </div>
+            <span>Finansial Report</span>
+          </button>
+        </div>
+
+        <!-- Daily Budget per Kategori (Filterable per Hari via Pop-up Kalender) -->
+        <div class="surface-card glass-surface">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Budget Harian per Kategori</h2>
+              <p class="card-subtitle">Pantau batas pengeluaran harianmu</p>
+            </div>
+            <div class="daily-controls">
+              <button type="button" class="calendar-pill-btn liquid-tap" onclick="openDailyCalendarModal()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="2.2">
+                  <rect x="3" y="4" width="18" height="18" rx="3" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span id="daily-budget-date-label">9 Des 2026</span>
+              </button>
+              <button type="button" class="ghost-mini-btn liquid-tap" onclick="openDailyBudgetEditor()">Atur Limit</button>
+            </div>
+          </div>
+
+          <div id="daily-budget-list" class="daily-budget-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SUB-HALAMAN 02.1: SECERCAH RUPIAH (DETAIL AKUN) ==================== -->
+      <section id="tab-secercah" class="tab-view">
+        <div id="secercah-cards-container" class="secercah-cards-stack"></div>
+
+        <div class="surface-card glass-surface">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title" id="secercah-ledger-title">Mutasi Semua Akun</h2>
+              <p class="card-subtitle">Ketuk kartu di atas untuk memfilter mutasi akun</p>
+            </div>
+            <button type="button" class="ghost-mini-btn liquid-tap" onclick="openSecercahRupiah('ALL')">Semua</button>
+          </div>
+          <div id="secercah-ledger-list" class="clean-tx-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: JEJAK FINANSIAL (TRANSAKSI) ==================== -->
+      <section id="tab-transaksi" class="tab-view">
+        <div class="chart-surface-card glass-surface">
+          <div id="transaksi-line-chart" class="transaksi-chart-box"></div>
+        </div>
+
+        <div class="tx-filter-section">
+          <div class="tx-filter-pills-row">
+            <div class="pill-toggle-group">
+              <button type="button" id="pill-mode-akun" class="filter-mode-pill active liquid-tap" onclick="toggleTxFilterPanel('akun')">Akun</button>
+              <button type="button" id="pill-mode-kategori" class="filter-mode-pill liquid-tap" onclick="toggleTxFilterPanel('kategori')">Kategori</button>
+            </div>
+            <button type="button" class="filter-circle-icon liquid-tap" onclick="toggleTxFilterDrawer()" aria-label="Filter Periode">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="white">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="tx-filter-controls" class="tx-filter-grid">
+            <select id="tx-filter-account" class="dark-select" onchange="renderTransactions()"></select>
+            <select id="tx-filter-category" class="dark-select" onchange="renderTransactions()"></select>
+            <select id="tx-filter-month" class="dark-select" onchange="renderTransactions()"></select>
+            <select id="tx-filter-year" class="dark-select" onchange="renderTransactions()"></select>
+          </div>
+        </div>
+
+        <div id="tx-clean-list" class="clean-tx-list"></div>
+      </section>
+
+      <!-- ==================== TAB 3: KONSULTAN KEUANGAN ==================== -->
+      <section id="tab-konsul" class="tab-view">
+        <div class="surface-card glass-surface">
+          <h2 class="card-title">Analisis Perilaku Keuangan</h2>
+          <p class="card-subtitle">Indikator arus kas & komitmen bulananmu</p>
+
+          <div class="behavior-metrics-grid">
+            <div class="behavior-box">
+              <span class="b-label">Rata-rata Pengeluaran / Bln</span>
+              <strong class="b-val" id="konsul-avg-expense">Rp 0</strong>
+            </div>
+            <div class="behavior-box">
+              <span class="b-label">Total Tagihan Pinjaman</span>
+              <strong class="b-val text-red" id="konsul-total-loans">Rp 0</strong>
+            </div>
+            <div class="behavior-box span-2">
+              <div class="b-row-between">
+                <div>
+                  <span class="b-label">Pengeluaran Wajib per Bulan</span>
+                  <strong class="b-val text-teal" id="konsul-mandatory-expense">Rp 0</strong>
+                </div>
+                <button type="button" class="pill-action-btn liquid-tap" onclick="openMandatoryEditModal()">Edit Nominal</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="capacity-banner" id="konsul-capacity-summary">
+            Kapasitas surplus bersih bulanan: <strong>Rp 0</strong>
+          </div>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <h2 class="card-title">Konsultasi Wishlist</h2>
+          <p class="card-subtitle">Simulasi kelayakan pembelian sekali bayar berbasis perilaku keuanganmu</p>
+
+          <form class="stack-form" onsubmit="handleConsultWishlist(event)">
+            <input type="text" id="consult-wl-name" class="dark-input" placeholder="Nama / Kategori Wishlist (misal: Laptop Kerja, Sepatu)" required />
+            <input type="number" id="consult-wl-amount" class="dark-input" placeholder="Nominal Harga (Rp)" min="1000" required />
+            <div class="readonly-badge-row">
+              <span>Skema Pembayaran:</span>
+              <strong>Sekali Bayar</strong>
+            </div>
+            <button type="submit" class="btn-teal-full liquid-tap">Analisis Kelayakan Wishlist</button>
+          </form>
+
+          <div id="consult-wishlist-results" class="consult-results-stack"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PROFIL ==================== -->
+      <section id="tab-profil" class="tab-view">
+        <div class="profile-minimal-hero">
+          <div class="profile-photo-ring liquid-tap" onclick="openProfileNamePhotoModal()">
+            <img id="profile-main-img" src="assets/images/profile.png" alt="Rafi" onerror="this.style.display='none'; document.getElementById('profile-main-fallback').style.display='flex';" />
+            <span id="profile-main-fallback" class="avatar-fallback-xl">R</span>
+          </div>
+          <h2 id="profile-main-name" class="profile-hero-name liquid-tap" onclick="openProfileNamePhotoModal()">Rafi Ramdani Fadhilah</h2>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Gaji & Pembayaran Wajib Bulanan</h2>
+              <p class="card-subtitle">Dasar perhitungan analisis & proyeksi sisa gaji</p>
+            </div>
+            <button type="button" class="pill-action-btn liquid-tap" onclick="openMandatoryEditModal()">Edit</button>
+          </div>
+          <div class="behavior-metrics-grid">
+            <div class="behavior-box">
+              <span class="b-label">Gaji Bulanan</span>
+              <strong class="b-val text-green" id="profil-salary-val">Rp 0</strong>
+            </div>
+            <div class="behavior-box">
+              <span class="b-label">Wajib Bulanan</span>
+              <strong class="b-val text-amber" id="profil-mandatory-val">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <h2 class="card-title">Akun</h2>
+          <p class="card-subtitle">Daftar instrumen pembayaran & rekeningmu</p>
+          <div class="inline-form-row">
+            <input type="text" id="new-account-input" class="dark-input" placeholder="Tambah nama akun (misal: Blu BCA)..." />
+            <button type="button" class="btn-teal-sm liquid-tap" onclick="addAccountName()">Tambah</button>
+          </div>
+          <div id="profile-account-chips" class="chips-container"></div>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <h2 class="card-title">Kategori</h2>
+          <p class="card-subtitle">Kategori pemasukan & pengeluaran</p>
+          <div class="inline-form-row">
+            <input type="text" id="new-category-input" class="dark-input" placeholder="Tambah kategori baru..." />
+            <button type="button" class="btn-teal-sm liquid-tap" onclick="addCategoryName()">Tambah</button>
+          </div>
+          <div id="profile-category-chips" class="chips-container"></div>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <h2 class="card-title">Pinjaman</h2>
+          <p class="card-subtitle">Daftar kategori platform pinjaman</p>
+          <div class="inline-form-row">
+            <input type="text" id="new-platform-input" class="dark-input" placeholder="Tambah platform (misal: Kredivo)..." />
+            <button type="button" class="btn-teal-sm liquid-tap" onclick="addLoanPlatform()">Tambah</button>
+          </div>
+          <div id="profile-platform-chips" class="chips-container"></div>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <h2 class="card-title">Export Data Keuangan</h2>
+          <p class="card-subtitle">Unduh seluruh rekap keuanganmu</p>
+          <div class="grid-2-gap">
+            <button type="button" class="btn-dark-outline liquid-tap" onclick="exportReportPDF()">Export PDF</button>
+            <button type="button" class="btn-teal-full liquid-tap" onclick="exportReportExcel()">Export Excel</button>
+          </div>
+          <button type="button" class="btn-danger-subtle liquid-tap" style="margin-top:10px" onclick="resetAllDataToZero()">Reset Semua Data ke Rp 0</button>
+        </div>
+      </section>
+
+      <!-- ==================== HALAMAN 5: KEUANGAN (TABUNGAN & WISHLIST BAR CHART) ==================== -->
+      <section id="tab-keuangan" class="tab-view">
+        <div class="savings-hero-card glass-surface">
+          <span class="savings-label">Total Dana Tabungan</span>
+          <h2 class="savings-amount" id="keuangan-total-savings">Rp 0</h2>
+          <p class="savings-sub" id="keuangan-savings-breakdown">Akun Tabungan: Rp 0 • Dana Wishlist Tersisih: Rp 0</p>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Progres Target Wishlist (Di Luar Tabungan)</h2>
+              <p class="card-subtitle">Perbandingan target harga vs dana yang sudah disisihkan</p>
+            </div>
+            <button type="button" class="pill-action-btn liquid-tap" onclick="openWishlistGoalModal()">+ Target</button>
+          </div>
+          <div id="keuangan-bar-chart" class="goal-bar-chart"></div>
+        </div>
+
+        <div id="keuangan-wishlist-cards" class="stack-list"></div>
+      </section>
+
+      <!-- ==================== HALAMAN 6: PINJAMAN ==================== -->
+      <section id="tab-pinjaman" class="tab-view">
+        <div class="loan-hero-card glass-surface">
+          <div class="card-header-row">
+            <div>
+              <span class="savings-label">Total Nominal Pinjaman Aktif</span>
+              <h2 class="savings-amount text-red" id="pinjaman-total-active">Rp 0</h2>
+            </div>
+            <button type="button" class="btn-teal-sm liquid-tap" onclick="openActionForm('loan')">+ Tambah Pinjaman</button>
+          </div>
+
+          <div class="loan-insight-box" id="pinjaman-next-month-insight">
+            <div class="insight-title">Insight Proyeksi Bulan Depan</div>
+            <p class="insight-desc">Belum ada tagihan pinjaman bulan depan.</p>
+          </div>
+        </div>
+
+        <div id="pinjaman-platform-list" class="stack-list"></div>
+      </section>
+
+      <!-- ==================== HALAMAN 7: FINANSIAL REPORT ==================== -->
+      <section id="tab-report" class="tab-view">
+        <div class="surface-card glass-surface">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Laporan Finansial Terperinci</h2>
+              <p class="card-subtitle" id="report-period-subtitle">Periode Desember 2026</p>
+            </div>
+            <button type="button" class="month-pill-btn liquid-tap" onclick="openPeriodModal()">Ubah Periode</button>
+          </div>
+
+          <div class="grid-2-gap" style="margin-bottom:12px">
+            <button type="button" class="btn-dark-outline liquid-tap" onclick="exportReportPDF()">Save as PDF</button>
+            <button type="button" class="btn-teal-full liquid-tap" onclick="exportReportExcel()">Save as Excel</button>
+          </div>
+
+          <div class="report-kpi-grid">
+            <div class="behavior-box">
+              <span class="b-label">Total Pemasukan</span>
+              <strong class="b-val text-green" id="rep-total-in">Rp 0</strong>
+            </div>
+            <div class="behavior-box">
+              <span class="b-label">Total Pengeluaran</span>
+              <strong class="b-val text-red" id="rep-total-out">Rp 0</strong>
+            </div>
+            <div class="behavior-box">
+              <span class="b-label">Arus Kas Bersih</span>
+              <strong class="b-val" id="rep-net-flow">Rp 0</strong>
+            </div>
+            <div class="behavior-box">
+              <span class="b-label">Rasio Tabungan</span>
+              <strong class="b-val text-teal" id="rep-saving-rate">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <h2 class="card-title">Rincian Pengeluaran per Kategori</h2>
+          <p class="card-subtitle">Distribusi nominal & porsi pengeluaran bulan terpilih</p>
+          <div id="report-category-table" class="report-table-wrap"></div>
+        </div>
+
+        <div class="surface-card glass-surface">
+          <h2 class="card-title" id="report-yearly-title">Rekapitulasi Bulanan Tahun 2026</h2>
+          <p class="card-subtitle">Perbandingan pemasukan, pengeluaran, dan selisih tiap bulan</p>
+          <div id="report-monthly-table" class="report-table-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FLOATING CENTER CYAN (+) & BOTTOM NAV ==================== -->
+    <button type="button" class="center-fab-plus liquid-fab" onclick="openQuickActionMenu()" aria-label="Tambah Catatan">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+    </button>
+
+    <nav class="bottom-nav-dock" aria-label="Navigasi Utama">
+      <button type="button" class="dock-btn active" data-tab="beranda" onclick="switchTab('beranda')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z" />
+        </svg>
+      </button>
+
+      <button type="button" class="dock-btn" data-tab="transaksi" onclick="switchTab('transaksi')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 3H5a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2 3-2 3 2V5a2 2 0 0 0-2-2zm-3 11H8v-2h8v2zm0-4H8V8h8v2z" />
+        </svg>
+      </button>
+
+      <div class="dock-spacer"></div>
+
+      <button type="button" class="dock-btn" data-tab="konsul" onclick="switchTab('konsul')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.75 1.46 5.2 3.74 6.8L4.8 21.5l3.68-1.84c1.12.31 2.3.49 3.52.49 5.52 0 10-3.92 10-8.4S17.52 3 12 3zm-3 9.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm3 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm3 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" />
+        </svg>
+      </button>
+
+      <button type="button" class="dock-btn" data-tab="profil" onclick="switchTab('profil')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.25c-4.14 0-7.5 2.24-7.5 5v1.25h15v-1.25c0-2.76-3.36-5-7.5-5z" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL 1: QUICK ACTION MENU (+) ==================== -->
+    <div id="modal-quick-menu" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Catat Aktivitas Finansial</h3>
+        <div class="quick-grid">
+          <button type="button" class="quick-tile liquid-card" onclick="openActionForm('income')">
+            <span class="qt-badge bg-green">+</span>
+            <strong>Pemasukan</strong>
+            <small>Gaji, bonus, dana masuk</small>
+          </button>
+          <button type="button" class="quick-tile liquid-card" onclick="openActionForm('expense')">
+            <span class="qt-badge bg-red">−</span>
+            <strong>Pengeluaran</strong>
+            <small>Transaksi harian & kebutuhan</small>
+          </button>
+          <button type="button" class="quick-tile liquid-card" onclick="openActionForm('transfer')">
+            <span class="qt-badge bg-teal">⇄</span>
+            <strong>Pindah Saldo</strong>
+            <small>Top up e-wallet / antar akun</small>
+          </button>
+          <button type="button" class="quick-tile liquid-card" onclick="openActionForm('loan')">
+            <span class="qt-badge bg-amber">!</span>
+            <strong>Pinjaman</strong>
+            <small>Catat cicilan & tenggat bayar</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: FORM TRANSAKSI / EDIT / PINJAMAN ==================== -->
+    <div id="modal-action-form" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <h3 id="form-modal-title" class="sheet-title">Catat Pengeluaran</h3>
+        <form class="stack-form" onsubmit="handleTxFormSubmit(event)">
+          <input type="hidden" id="form-mode" value="expense" />
+          <input type="hidden" id="form-edit-id" value="" />
+
+          <label class="field-lbl">Nominal (Rp)</label>
+          <input type="number" id="form-amount" class="dark-input" placeholder="0" min="1" required />
+
+          <div id="group-account-from">
+            <label class="field-lbl" id="label-account-from">Akun</label>
+            <select id="form-account" class="dark-select"></select>
+          </div>
+
+          <div id="group-account-to" class="hidden">
+            <label class="field-lbl">Ke Akun Tujuan</label>
+            <select id="form-account-to" class="dark-select"></select>
+          </div>
+
+          <div id="group-category">
+            <label class="field-lbl">Kategori</label>
+            <select id="form-category" class="dark-select"></select>
+          </div>
+
+          <div id="group-loan-fields" class="hidden stack-form">
+            <label class="field-lbl">Platform Pinjaman</label>
+            <select id="form-loan-platform" class="dark-select"></select>
+            <label class="field-lbl">Tenggat Pembayaran (Tanggal Tiap Bulan, 1–31)</label>
+            <input type="number" id="form-loan-due-day" class="dark-input" min="1" max="31" value="25" required />
+          </div>
+
+          <label class="field-lbl">Tanggal Transaksi / Mulai</label>
+          <input type="date" id="form-date" class="dark-input" required />
+
+          <label class="field-lbl">Catatan</label>
+          <input type="text" id="form-note" class="dark-input" placeholder="Keterangan singkat..." />
+
+          <div class="grid-2-gap">
+            <button type="button" class="btn-dark-outline liquid-tap" onclick="closeAllModals()">Batal</button>
+            <button type="submit" class="btn-teal-full liquid-tap">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: FILTER BULAN & TAHUN ==================== -->
+    <div id="modal-period" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Pilih Tahun & Bulan</h3>
+        <div class="stack-form">
+          <label class="field-lbl">Tahun</label>
+          <select id="period-year-select" class="dark-select"></select>
+          <label class="field-lbl">Bulan</label>
+          <div id="period-month-grid" class="month-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: POP-UP KALENDER HARIAN (DAILY BUDGET) ==================== -->
+    <div id="modal-daily-calendar" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div class="cal-nav-head">
+          <button type="button" class="cal-nav-btn liquid-tap" onclick="shiftCalendarMonth(-1)">‹</button>
+          <h3 id="cal-popup-title" class="sheet-title" style="margin:0">Desember 2026</h3>
+          <button type="button" class="cal-nav-btn liquid-tap" onclick="shiftCalendarMonth(1)">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div id="cal-days-grid" class="cal-days-grid"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 5: ATUR LIMIT BUDGET HARIAN ==================== -->
+    <div id="modal-daily-budget-editor" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Atur Budget Harian per Kategori</h3>
+        <form id="daily-budget-form" class="stack-form" onsubmit="saveDailyBudgets(event)">
+          <div id="daily-budget-inputs" class="stack-form"></div>
+          <div class="grid-2-gap">
+            <button type="button" class="btn-dark-outline liquid-tap" onclick="closeAllModals()">Batal</button>
+            <button type="submit" class="btn-teal-full liquid-tap">Simpan Limit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 6: EDIT GAJI & PENGELUARAN WAJIB BULANAN ==================== -->
+    <div id="modal-mandatory" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Gaji & Pengeluaran Wajib Bulanan</h3>
+        <form class="stack-form" onsubmit="saveMandatorySettings(event)">
+          <label class="field-lbl">Gaji Bulanan (Rp)</label>
+          <input type="number" id="input-monthly-salary" class="dark-input" min="0" required />
+          <label class="field-lbl">Pengeluaran Wajib per Bulan (Rp)</label>
+          <input type="number" id="input-monthly-mandatory" class="dark-input" min="0" required />
+          <div class="grid-2-gap">
+            <button type="button" class="btn-dark-outline liquid-tap" onclick="closeAllModals()">Batal</button>
+            <button type="submit" class="btn-teal-full liquid-tap">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 7: TAMBAH / ISI TARGET WISHLIST (HALAMAN KEUANGAN) ==================== -->
+    <div id="modal-wishlist-goal" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Target Wishlist & Dana Disisihkan</h3>
+        <form class="stack-form" onsubmit="saveWishlistGoal(event)">
+          <label class="field-lbl">Nama Wishlist</label>
+          <input type="text" id="goal-wl-name" class="dark-input" placeholder="Misal: MacBook Air / Liburan" required />
+          <label class="field-lbl">Target Nominal (Rp)</label>
+          <input type="number" id="goal-wl-target" class="dark-input" min="1000" required />
+          <label class="field-lbl">Nominal yang Sudah Disisihkan (Rp)</label>
+          <input type="number" id="goal-wl-saved" class="dark-input" min="0" value="0" required />
+          <div class="grid-2-gap">
+            <button type="button" class="btn-dark-outline liquid-tap" onclick="closeAllModals()">Batal</button>
+            <button type="submit" class="btn-teal-full liquid-tap">Simpan Target</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 8: EDIT NAMA & FOTO PROFIL ==================== -->
+    <div id="modal-profile-edit" class="modal-backdrop hidden" onclick="closeAllModals(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <h3 class="sheet-title">Edit Profil</h3>
+        <form class="stack-form" onsubmit="saveProfileNamePhoto(event)">
+          <label class="field-lbl">Nama</label>
+          <input type="text" id="input-profile-name" class="dark-input" required />
+          <label class="field-lbl">Foto Profil</label>
+          <input type="file" id="input-profile-photo" class="dark-input" accept="image/*" />
+          <div class="grid-2-gap">
+            <button type="button" class="btn-dark-outline liquid-tap" onclick="closeAllModals()">Batal</button>
+            <button type="submit" class="btn-teal-full liquid-tap">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="toast-banner hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
